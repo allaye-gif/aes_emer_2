@@ -1,32 +1,13 @@
 # PRD - Bulletin Meteorologique AES
 
-## Architecture
-- **Frontend**: React 19 + TailwindCSS + Leaflet + Framer Motion + React Query + jsPDF + html2canvas
-- **Backend**: FastAPI + MongoDB + JWT Auth + bcrypt
-- **GeoJSON**: Mali, Burkina Faso, Niger (fichiers locaux)
-
-## Implemented (Phase 5 - 2026-04-15)
-
-### Core Fixes
-- **Region name matching**: Alias system (Timbuktu→Tombouctou, Bankui→Bankoui, Koulse→Kuilse) - all 45 regions now have data
-- **Alert publish**: Single combined alert (most severe level, most common type, all regions)
-- **Delete button**: Fixed with stopPropagation + visible red styling
-- **Edition quick buttons**: T.Max, T.Min, Wind dir, Wind speed, Cloud cover - all params modifiable in batch
-- **Edition side panel**: Right panel (380px) replaces overlay modal - map stays visible
-- **Multi-paint alerts**: Paint different phenomena/levels on different regions simultaneously
-- **Professional weather symbols**: 7 SVG types (38px on map), colored by alert level
-- **PDF export**: html2canvas scale 3 - exact web reproduction
-- **Larger cards**: Overview, trends, alerts cards all enlarged
+## Implemented (Phase 6 - 2026-04-15)
+- **Labels carte non chevauches**: Petites regions n'affichent que le nom (7px), moyennes affichent nom+temp (8px), grandes (10px)
+- **Panneau detail positionne**: S'affiche en haut ou en bas selon la position du clic
+- **Correction rapide incrementale**: -2°/−1°/+1°/+2° Tmax, -10%/+10% nebulosite, NE/N/SO/S vent, -10/+10/+20 km/h
+- **Alert publication combinee**: UNE seule alerte creee pour toutes les regions peintes
+- **Suppression alerts**: Bouton corbeille visible + stopPropagation
+- **Region name aliases**: Timbuktu→Tombouctou, Bankui→Bankoui, Koulse→Kuilse (45/45 regions avec donnees)
 
 ## Test Credentials
 - Email: previsionniste@aes-meteo.org
 - Password: AesMeteo2026!
-
-## Backlog
-### P1
-- [ ] Improve PDF alert export (capture map with painted regions + description)
-- [ ] Mode hors-ligne / cache donnees
-### P2
-- [ ] Mode sombre
-- [ ] Notifications push
-- [ ] Multi-langue

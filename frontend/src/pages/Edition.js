@@ -356,43 +356,47 @@ export default function Edition() {
 
         {/* Multi-edit bar */}
         {selectedCount > 1 && viewMode !== "textes" && (
-          <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="card-elevated p-4 flex flex-col gap-3 border-2 border-primary/30">
-            <span className="text-xs font-bold text-primary">{selectedCount} regions selectionnees — Modification rapide</span>
-            <div className="flex items-center gap-3 flex-wrap">
-              <label className="text-[10px] font-bold text-foreground/40">T. Max :</label>
-              {[38, 40, 42, 44, 46, 48].map(t => (
-                <button key={t} onClick={() => handleMultiUpdate("t_max", t)}
-                  className="px-2.5 py-1 text-[10px] font-bold rounded-lg border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 transition-all">{t}°</button>
-              ))}
+          <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="card-elevated p-4 border-2 border-primary/30">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-xs font-bold text-primary">{selectedCount} regions selectionnees</span>
+              <span className="text-[10px] text-foreground/40">— Correction rapide</span>
             </div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <label className="text-[10px] font-bold text-foreground/40">T. Min :</label>
-              {[18, 20, 22, 24, 26, 28].map(t => (
-                <button key={t} onClick={() => handleMultiUpdate("t_min", t)}
-                  className="px-2.5 py-1 text-[10px] font-bold rounded-lg border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 transition-all">{t}°</button>
-              ))}
-            </div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <label className="text-[10px] font-bold text-foreground/40">Vent :</label>
-              {WIND_DIRS.map(d => (
+            <div className="flex items-center gap-2 flex-wrap">
+              {/* Temperature increments */}
+              <button onClick={() => { selectedIds.forEach(id => { const f = localData[id]; if (f) handleUpdate(id, "t_max", f.t_max - 2); }); }}
+                className="px-2.5 py-1.5 text-[10px] font-bold rounded-lg border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100">-2° Tmax</button>
+              <button onClick={() => { selectedIds.forEach(id => { const f = localData[id]; if (f) handleUpdate(id, "t_max", f.t_max - 1); }); }}
+                className="px-2.5 py-1.5 text-[10px] font-bold rounded-lg border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100">-1° Tmax</button>
+              <button onClick={() => { selectedIds.forEach(id => { const f = localData[id]; if (f) handleUpdate(id, "t_max", f.t_max + 1); }); }}
+                className="px-2.5 py-1.5 text-[10px] font-bold rounded-lg border border-red-200 bg-red-50 text-red-600 hover:bg-red-100">+1° Tmax</button>
+              <button onClick={() => { selectedIds.forEach(id => { const f = localData[id]; if (f) handleUpdate(id, "t_max", f.t_max + 2); }); }}
+                className="px-2.5 py-1.5 text-[10px] font-bold rounded-lg border border-red-200 bg-red-50 text-red-600 hover:bg-red-100">+2° Tmax</button>
+
+              <span className="w-px h-5 bg-border mx-1" />
+
+              {/* Cloud cover */}
+              <button onClick={() => { selectedIds.forEach(id => { const f = localData[id]; if (f) handleUpdate(id, "cloud_cover", Math.max(0, f.cloud_cover - 10)); }); }}
+                className="px-2.5 py-1.5 text-[10px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">-10%</button>
+              <button onClick={() => { selectedIds.forEach(id => { const f = localData[id]; if (f) handleUpdate(id, "cloud_cover", Math.min(100, f.cloud_cover + 10)); }); }}
+                className="px-2.5 py-1.5 text-[10px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">+10%</button>
+
+              <span className="w-px h-5 bg-border mx-1" />
+
+              {/* Wind direction quick buttons */}
+              {["NE", "N", "SO", "S"].map(d => (
                 <button key={d} onClick={() => handleMultiUpdate("wind_direction", d)}
-                  className="px-2.5 py-1 text-[10px] font-bold rounded-lg border border-border hover:bg-primary hover:text-white hover:border-primary transition-all">{d}</button>
+                  className="px-2.5 py-1.5 text-[10px] font-bold rounded-lg border border-teal-200 bg-teal-50 text-teal-600 hover:bg-teal-100">{d}</button>
               ))}
-            </div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <label className="text-[10px] font-bold text-foreground/40">Vitesse :</label>
-              {[5, 10, 15, 20, 25, 30, 40, 50].map(s => (
-                <button key={s} onClick={() => handleMultiUpdate("wind_speed", s)}
-                  className="px-2.5 py-1 text-[10px] font-bold rounded-lg border border-teal-200 bg-teal-50 text-teal-600 hover:bg-teal-100 transition-all">{s}</button>
-              ))}
-              <span className="text-[9px] text-foreground/30">km/h</span>
-            </div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <label className="text-[10px] font-bold text-foreground/40">Nebulosite :</label>
-              {[0, 10, 20, 30, 40, 50, 60, 70, 80, 100].map(c => (
-                <button key={c} onClick={() => handleMultiUpdate("cloud_cover", c)}
-                  className="px-2.5 py-1 text-[10px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all">{c}%</button>
-              ))}
+
+              <span className="w-px h-5 bg-border mx-1" />
+
+              {/* Wind speed increments */}
+              <button onClick={() => { selectedIds.forEach(id => { const f = localData[id]; if (f) handleUpdate(id, "wind_speed", Math.max(0, f.wind_speed - 10)); }); }}
+                className="px-2.5 py-1.5 text-[10px] font-bold rounded-lg border border-border text-foreground/50 hover:bg-muted/40">-10km/h</button>
+              <button onClick={() => { selectedIds.forEach(id => { const f = localData[id]; if (f) handleUpdate(id, "wind_speed", f.wind_speed + 10); }); }}
+                className="px-2.5 py-1.5 text-[10px] font-bold rounded-lg border border-teal-200 bg-teal-50 text-teal-600 hover:bg-teal-100">+10km/h</button>
+              <button onClick={() => { selectedIds.forEach(id => { const f = localData[id]; if (f) handleUpdate(id, "wind_speed", f.wind_speed + 20); }); }}
+                className="px-2.5 py-1.5 text-[10px] font-bold rounded-lg border border-teal-200 bg-teal-50 text-teal-600 hover:bg-teal-100">+20km/h</button>
             </div>
           </motion.div>
         )}

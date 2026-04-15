@@ -92,35 +92,59 @@ export function InteractiveMap() {
           </div>`;
           layer.bindTooltip(ttContent, { sticky: true, className: "leaflet-tooltip-custom", direction: "top", offset: [0, -8] });
 
-          layer.on("click", () => { if (fc) setSelectedRegion({ ...fc, name, country: item.country }); });
+          layer.on("click", (e) => {
+            if (fc) {
+              // Calculate position relative to map container
+              const containerRect = containerRef.current.getBoundingClientRect();
+              const clickY = e.originalEvent.clientY - containerRect.top;
+              const clickX = e.originalEvent.clientX - containerRect.left;
+              const panelPos = clickY < 250 ? "bottom" : "top";
+              setSelectedRegion({ ...fc, name, country: item.country, panelPos });
+            }
+          });
           layer.on("mouseover", function () { this.setStyle({ weight: 2.5, fillOpacity: 0.9 }); this.bringToFront(); });
           layer.on("mouseout", function () { this.setStyle({ weight: 1, fillOpacity: 0.75 }); });
 
-          // Labels ON the map
+          // Labels ON the map - ONLY for larger regions to avoid overlap
           if (feature.geometry) {
             const centroid = calcCentroid(feature.geometry);
             if (centroid) {
-              const isLarge = feature.geometry.type === "MultiPolygon" ||
-                (feature.geometry.coordinates && feature.geometry.coordinates[0] &&
-                 feature.geometry.coordinates[0].length > 50);
+              // Calculate region area to decide label size
+              let coordCount = 0;
+              if (feature.geometry.type === "Polygon") {
+                coordCount = feature.geometry.coordinates[0]?.length || 0;
+              } else if (feature.geometry.type === "MultiPolygon") {
+                feature.geometry.coordinates.forEach(p => p.forEach(r => { coordCount += r.length; }));
+              }
 
-              const fontSize = isLarge ? "11px" : "9px";
-              const tempSize = isLarge ? "12px" : "10px";
+              const isLarge = coordCount > 80;
+              const isMedium = coordCount > 30;
 
-              const tempHtml = fc
-                ? `<div style="text-align:center;pointer-events:none;text-shadow:0 1px 4px rgba(255,255,255,1),0 0px 2px rgba(255,255,255,1);line-height:1.15">
-                    <div style="font-family:'Instrument Serif',Georgia,serif;font-size:${fontSize};font-weight:700;color:#333;white-space:nowrap">${name}</div>
-                    <div style="white-space:nowrap"><span style="color:#c62828;font-weight:800;font-size:${tempSize}">${fc.t_max}°</span><span style="color:#777;font-size:8px"> / </span><span style="color:#1565c0;font-weight:700;font-size:9px">${fc.t_min}°</span></div>
-                  </div>`
-                : `<div style="font-size:8px;color:#888;text-align:center;pointer-events:none;font-family:'Instrument Serif',Georgia,serif;text-shadow:0 1px 3px rgba(255,255,255,1)">${name}</div>`;
+              // Skip labels for very small regions to prevent overlap
+              if (!isMedium && !isLarge) {
+                // Tiny region: name only, no temp
+                const tinyHtml = `<div style="font-size:7px;color:#555;text-align:center;pointer-events:none;font-weight:600;text-shadow:0 1px 3px #fff,0 0 2px #fff;white-space:nowrap">${name}</div>`;
+                const icon = L.divIcon({ className: "", html: tinyHtml, iconSize: [60, 12], iconAnchor: [30, 6] });
+                L.marker(centroid, { icon, interactive: false }).addTo(labelsLayer);
+              } else {
+                const fontSize = isLarge ? "10px" : "8px";
+                const tempSize = isLarge ? "11px" : "9px";
 
-              const icon = L.divIcon({
-                className: "",
-                html: tempHtml,
-                iconSize: [90, 28],
-                iconAnchor: [45, 14],
-              });
-              L.marker(centroid, { icon, interactive: false }).addTo(labelsLayer);
+                const tempHtml = fc
+                  ? `<div style="text-align:center;pointer-events:none;text-shadow:0 1px 4px #fff,0 0 2px #fff;line-height:1.2">
+                      <div style="font-family:'Instrument Serif',Georgia,serif;font-size:${fontSize};font-weight:700;color:#333;white-space:nowrap">${name}</div>
+                      <div style="white-space:nowrap"><span style="color:#c62828;font-weight:800;font-size:${tempSize}">${fc.t_max}°</span><span style="color:#777;font-size:7px"> / </span><span style="color:#1565c0;font-weight:700;font-size:8px">${fc.t_min}°</span></div>
+                    </div>`
+                  : `<div style="font-size:7px;color:#888;text-align:center;pointer-events:none;text-shadow:0 1px 3px #fff">${name}</div>`;
+
+                const icon = L.divIcon({
+                  className: "",
+                  html: tempHtml,
+                  iconSize: [80, 24],
+                  iconAnchor: [40, 12],
+                });
+                L.marker(centroid, { icon, interactive: false }).addTo(labelsLayer);
+              }
             }
           }
         },
@@ -150,8 +174,8 @@ export function InteractiveMap() {
       <div className="relative" id="map-export-area">
         <div ref={containerRef} className="rounded-2xl overflow-hidden border-2 border-border bg-[#f5f0e8]" style={{ height: 700 }} data-testid="map-container" />
         {selectedRegion && (
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}
-            className="absolute top-4 right-4 z-[1000] bg-white/95 backdrop-blur-md rounded-2xl border-2 border-border shadow-xl p-5 w-72"
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+            className={`absolute ${selectedRegion.panelPos === "bottom" ? "bottom-4" : "top-4"} right-4 z-[1000] bg-white/95 backdrop-blur-md rounded-2xl border-2 border-border shadow-xl p-5 w-72`}
             data-testid="region-detail-panel">
             <div className="flex items-center justify-between mb-3">
               <div>
