@@ -300,7 +300,7 @@ export default function Alertes() {
           <div className="flex items-center gap-5 flex-wrap">
             {Object.entries(PHENOMENON_TYPES).map(([key, pType]) => {
               const defColor = PHENOMENON_DEFAULT_COLORS[key];
-              const svg = getPhenomenonSvg(key, defColor, 28);
+              const svg = getPhenomenonSvg(key, defColor, 30);
               return (
                 <div key={key} className="flex items-center gap-2">
                   <span dangerouslySetInnerHTML={{ __html: svg }} />
@@ -310,14 +310,18 @@ export default function Alertes() {
             })}
           </div>
           <div className="mt-3 pt-3 border-t border-border/40">
-            <p className="text-[10px] font-bold text-foreground/40 uppercase mb-2">Niveaux d'alerte</p>
-            <div className="flex items-center gap-4 flex-wrap">
-              {LEVELS.map(l => (
-                <div key={l.id} className="flex items-center gap-1.5">
-                  <span className={`w-4 h-4 rounded-full ${l.fill}`} />
-                  <span className="text-[11px] font-semibold text-foreground/50">{l.short}</span>
-                </div>
-              ))}
+            <p className="text-[10px] font-bold text-foreground/40 uppercase mb-2">Couleur = niveau d'alerte</p>
+            <div className="flex items-center gap-5 flex-wrap">
+              {LEVELS.map(l => {
+                const exampleSvg = getPhenomenonSvg("orage", l.color, 26);
+                return (
+                  <div key={l.id} className="flex items-center gap-2">
+                    <span dangerouslySetInnerHTML={{ __html: exampleSvg }} />
+                    <span className={`w-3.5 h-3.5 rounded-full ${l.fill}`} />
+                    <span className="text-[11px] font-bold" style={{ color: l.color }}>{l.short}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -360,14 +364,14 @@ export default function Alertes() {
                       const isActive = form.type === key;
                       const lvl = getLvl(form.level);
                       const displayColor = isActive ? lvl.color : PHENOMENON_DEFAULT_COLORS[key];
-                      const svg = getPhenomenonSvg(key, displayColor, 24);
+                      const svg = getPhenomenonSvg(key, displayColor, 30);
                       return (
                         <button key={key} onClick={() => setForm(f => ({ ...f, type: key }))}
-                          className={`flex flex-col items-center gap-1 py-2.5 rounded-xl border-2 transition-all ${isActive ? "border-current shadow-sm" : "border-border hover:border-primary/30"}`}
-                          style={isActive ? { borderColor: lvl.color, backgroundColor: lvl.color + "10" } : {}}
+                          className={`flex flex-col items-center gap-1 py-3 rounded-xl border-2 transition-all ${isActive ? "shadow-md" : "border-border hover:border-primary/30"}`}
+                          style={isActive ? { borderColor: lvl.color, backgroundColor: lvl.color + "25", boxShadow: `0 2px 8px ${lvl.color}40` } : {}}
                           data-testid={`type-${key}`}>
                           <span dangerouslySetInnerHTML={{ __html: svg }} />
-                          <span className="text-[8px] font-bold text-foreground/50 leading-tight">{pType.label}</span>
+                          <span className={`text-[8px] font-bold leading-tight ${isActive ? "" : "text-foreground/50"}`} style={isActive ? { color: lvl.color } : {}}>{pType.label}</span>
                         </button>
                       );
                     })}
