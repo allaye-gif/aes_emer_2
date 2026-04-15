@@ -5,33 +5,28 @@
 - **Backend**: FastAPI + MongoDB + JWT Auth + bcrypt
 - **GeoJSON**: Mali, Burkina Faso, Niger (fichiers locaux)
 
-## What's Been Implemented
+## Implemented (Phase 5 - 2026-04-15)
 
-### Phase 5 (2026-04-15) - Corrections majeures
-- **Edition panneau lateral**: Modal overlay remplace par panneau fixe a droite (380px) - la carte reste visible
-- **Alertes multi-composition**: Systeme de peinture multi-phenomene/multi-niveau. Chaque region peut avoir son propre phenomene et niveau. Composition visible sur carte avec symboles individuels colores. Publication groupee (1 alerte par combinaison type+niveau)
-- **Symboles meteo professionnels**: 7 types (poussiere, orage, canicule, inondation, vent, brouillard, autre) avec SVG a fond carre, grands (38px sur carte), colores dynamiquement par niveau d'alerte
-- **PDF reproduction exacte web**: html2canvas scale 3 pour capture haute qualite identique au web, avec pagination automatique
-- **Cartes plus grandes**: Dashboard 700px, Alertes 560px
-- **AlertsSection amelioree**: Affiche weather alerts actives + legacy avec symboles SVG colores
-
-### Phase 4 (2026-04-15) - Ameliorations initiales
-- Indicateurs overview plus grands (text-2xl/3xl)
-- Tendances comparaison plus grandes (text-2xl)
-- Stats alertes plus grandes (text-2xl)
-- Legende symboles + niveaux d'alerte
-
-## Backlog
-### P1
-- [ ] Corriger correspondance noms regions GeoJSON (accents/variantes)
-- [ ] Mode hors-ligne / cache donnees
-- [ ] Historique previsions (graphiques temporels)
-
-### P2
-- [ ] Mode sombre
-- [ ] Notifications push
-- [ ] Multi-langue
+### Core Fixes
+- **Region name matching**: Alias system (Timbuktu→Tombouctou, Bankui→Bankoui, Koulse→Kuilse) - all 45 regions now have data
+- **Alert publish**: Single combined alert (most severe level, most common type, all regions)
+- **Delete button**: Fixed with stopPropagation + visible red styling
+- **Edition quick buttons**: T.Max, T.Min, Wind dir, Wind speed, Cloud cover - all params modifiable in batch
+- **Edition side panel**: Right panel (380px) replaces overlay modal - map stays visible
+- **Multi-paint alerts**: Paint different phenomena/levels on different regions simultaneously
+- **Professional weather symbols**: 7 SVG types (38px on map), colored by alert level
+- **PDF export**: html2canvas scale 3 - exact web reproduction
+- **Larger cards**: Overview, trends, alerts cards all enlarged
 
 ## Test Credentials
 - Email: previsionniste@aes-meteo.org
 - Password: AesMeteo2026!
+
+## Backlog
+### P1
+- [ ] Improve PDF alert export (capture map with painted regions + description)
+- [ ] Mode hors-ligne / cache donnees
+### P2
+- [ ] Mode sombre
+- [ ] Notifications push
+- [ ] Multi-langue
