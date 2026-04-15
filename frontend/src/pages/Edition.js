@@ -458,50 +458,48 @@ export default function Edition() {
           </div>
         )}
 
-        {/* Modal */}
+        {/* Inline Edit Panel (replaces overlay modal) */}
         <AnimatePresence>
           {modalForecast && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" onClick={() => setModalId(null)}>
-              <motion.div initial={{ opacity: 0, y: 30, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 30 }}
-                onClick={e => e.stopPropagation()} className="bg-white w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl max-h-[80vh] flex flex-col" data-testid="region-modal">
-                <div className="px-5 pt-4 pb-3 border-b border-border flex items-center justify-between bg-muted/20">
-                  <div>
-                    <h2 className="text-lg font-bold" style={{ fontFamily: "var(--font-display)" }}>{modalForecast.regionName}</h2>
-                    <p className="text-[10px] text-foreground/40">{modalForecast.country} · {getZone(modalForecast.regionName)}</p>
-                  </div>
-                  <button onClick={() => setModalId(null)} className="p-2 rounded-xl hover:bg-black/10"><X className="w-5 h-5 text-foreground/40" /></button>
+            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}
+              className="fixed right-0 top-0 bottom-0 w-[380px] z-40 bg-white border-l-2 border-border shadow-2xl flex flex-col" data-testid="region-edit-panel">
+              <div className="px-5 pt-5 pb-3 border-b border-border flex items-center justify-between bg-muted/20">
+                <div>
+                  <h2 className="text-lg font-bold" style={{ fontFamily: "var(--font-display)" }}>{modalForecast.regionName}</h2>
+                  <p className="text-[10px] text-foreground/40">{modalForecast.country} &middot; {getZone(modalForecast.regionName)}</p>
                 </div>
-                <div className="overflow-y-auto flex-1 px-5 py-4 space-y-4">
-                  <div>
-                    <div className="flex justify-between text-[10px] font-bold text-foreground/40 mb-1"><span>T. min ({modalForecast.t_min}°C)</span><span>T. max ({modalForecast.t_max}°C)</span></div>
-                    <input type="range" min={10} max={38} value={modalForecast.t_min} onChange={e => handleUpdate(modalForecast.id, "t_min", Math.min(+e.target.value, modalForecast.t_max - 1))} className="w-full h-2 rounded-full accent-blue-500 bg-blue-100" />
-                    <input type="range" min={15} max={52} value={modalForecast.t_max} onChange={e => handleUpdate(modalForecast.id, "t_max", Math.max(+e.target.value, modalForecast.t_min + 1))} className="w-full h-2 rounded-full accent-red-500 bg-gradient-to-r from-blue-200 via-yellow-200 to-red-300 mt-2" />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-bold text-foreground/40 mb-1">Nébulosité ({modalForecast.cloud_cover}%)</p>
-                    <input type="range" min={0} max={100} value={modalForecast.cloud_cover} onChange={e => handleUpdate(modalForecast.id, "cloud_cover", +e.target.value)} className="w-full h-2 rounded-full accent-primary bg-muted" />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-bold text-foreground/40 mb-1">Direction du vent</p>
-                    <div className="grid grid-cols-4 gap-1">
-                      {WIND_DIRS.map(d => (<button key={d} onClick={() => handleUpdate(modalForecast.id, "wind_direction", d)}
-                        className={`py-1.5 text-xs font-bold rounded-md border ${modalForecast.wind_direction === d ? "bg-primary text-white border-primary" : "border-border text-foreground/50"}`}>{d}</button>))}
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-bold text-foreground/40 mb-1">Vitesse ({modalForecast.wind_speed} km/h)</p>
-                    <input type="range" min={0} max={80} value={modalForecast.wind_speed} onChange={e => handleUpdate(modalForecast.id, "wind_speed", +e.target.value)} className="w-full h-2 rounded-full accent-primary bg-muted" />
+                <button onClick={() => setModalId(null)} className="p-2 rounded-xl hover:bg-black/10" data-testid="close-edit-panel"><X className="w-5 h-5 text-foreground/40" /></button>
+              </div>
+              <div className="overflow-y-auto flex-1 px-5 py-5 space-y-5">
+                <div>
+                  <div className="flex justify-between text-[10px] font-bold text-foreground/40 mb-2"><span>T. min ({modalForecast.t_min}°C)</span><span>T. max ({modalForecast.t_max}°C)</span></div>
+                  <input type="range" min={10} max={38} value={modalForecast.t_min} onChange={e => handleUpdate(modalForecast.id, "t_min", Math.min(+e.target.value, modalForecast.t_max - 1))} className="w-full h-2.5 rounded-full accent-blue-500 bg-blue-100" />
+                  <input type="range" min={15} max={52} value={modalForecast.t_max} onChange={e => handleUpdate(modalForecast.id, "t_max", Math.max(+e.target.value, modalForecast.t_min + 1))} className="w-full h-2.5 rounded-full accent-red-500 bg-gradient-to-r from-blue-200 via-yellow-200 to-red-300 mt-3" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-foreground/40 mb-2">Nebulosite ({modalForecast.cloud_cover}%)</p>
+                  <input type="range" min={0} max={100} value={modalForecast.cloud_cover} onChange={e => handleUpdate(modalForecast.id, "cloud_cover", +e.target.value)} className="w-full h-2.5 rounded-full accent-primary bg-muted" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold text-foreground/40 mb-2">Direction du vent</p>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {WIND_DIRS.map(d => (<button key={d} onClick={() => handleUpdate(modalForecast.id, "wind_direction", d)}
+                      className={`py-2 text-xs font-bold rounded-lg border ${modalForecast.wind_direction === d ? "bg-primary text-white border-primary" : "border-border text-foreground/50 hover:bg-muted/40"}`}>{d}</button>))}
                   </div>
                 </div>
-                <div className="px-5 py-3 border-t flex gap-3 bg-muted/20">
-                  <button onClick={() => setModalId(null)} className="px-4 py-2 rounded-xl text-sm font-bold border border-border bg-white">Fermer</button>
-                  <button onClick={() => { handleSave(modalForecast.id); setModalId(null); }}
-                    disabled={(saveStates[modalForecast.id] || "idle") !== "dirty"}
-                    className={`flex-1 px-4 py-2 rounded-xl text-sm font-bold ${(saveStates[modalForecast.id] || "idle") === "dirty" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground"}`}
-                    data-testid="modal-save">Enregistrer</button>
+                <div>
+                  <p className="text-[10px] font-bold text-foreground/40 mb-2">Vitesse ({modalForecast.wind_speed} km/h)</p>
+                  <input type="range" min={0} max={80} value={modalForecast.wind_speed} onChange={e => handleUpdate(modalForecast.id, "wind_speed", +e.target.value)} className="w-full h-2.5 rounded-full accent-primary bg-muted" />
                 </div>
-              </motion.div>
-            </div>
+              </div>
+              <div className="px-5 py-4 border-t flex gap-3 bg-muted/20">
+                <button onClick={() => setModalId(null)} className="px-4 py-2.5 rounded-xl text-sm font-bold border border-border bg-white hover:bg-muted/40">Fermer</button>
+                <button onClick={() => { handleSave(modalForecast.id); setModalId(null); }}
+                  disabled={(saveStates[modalForecast.id] || "idle") !== "dirty"}
+                  className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-bold ${(saveStates[modalForecast.id] || "idle") === "dirty" ? "bg-primary text-white shadow-md" : "bg-muted text-muted-foreground"}`}
+                  data-testid="panel-save">Enregistrer</button>
+              </div>
+            </motion.div>
           )}
         </AnimatePresence>
       </div>
