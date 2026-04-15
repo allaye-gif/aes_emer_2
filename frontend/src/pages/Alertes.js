@@ -178,9 +178,9 @@ function AlertCard({ alert, onEdit, onDelete, onToggle }) {
             )}
           </div>
           <div className="flex flex-col gap-1 flex-shrink-0">
-            <button onClick={onToggle} className={`p-1.5 rounded text-[9px] font-bold ${alert.is_active ? "text-green-600 bg-green-50" : "text-muted-foreground bg-muted"}`}>{alert.is_active ? "ON" : "OFF"}</button>
-            <button onClick={onEdit} className="p-1.5 rounded hover:bg-muted/60 text-foreground/30"><Pencil className="w-3.5 h-3.5" /></button>
-            <button onClick={onDelete} className="p-1.5 rounded hover:bg-red-50 text-foreground/20 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
+            <button onClick={(e) => { e.stopPropagation(); onToggle(); }} className={`p-1.5 rounded text-[9px] font-bold ${alert.is_active ? "text-green-600 bg-green-50" : "text-muted-foreground bg-muted"}`}>{alert.is_active ? "ON" : "OFF"}</button>
+            <button onClick={(e) => { e.stopPropagation(); onEdit(); }} className="p-1.5 rounded hover:bg-muted/60 text-foreground/40 hover:text-primary"><Pencil className="w-3.5 h-3.5" /></button>
+            <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="p-1.5 rounded bg-red-50 text-red-400 hover:bg-red-100 hover:text-red-600" data-testid={`delete-alert-${alert.id}`}><Trash2 className="w-3.5 h-3.5" /></button>
           </div>
         </div>
       </div>
@@ -253,26 +253,33 @@ export default function Alertes() {
 
   const paintedCount = Object.keys(paintedRegions).length;
 
-  // Publish all painted groups as separate alerts
+  // Publish ALL painted regions as ONE combined alert
   async function handlePublish() {
     if (paintedCount === 0) { alert("Selectionnez des regions sur la carte"); return; }
     if (!alertTitle.trim()) { alert("Titre obligatoire"); return; }
     try {
-      for (const group of paintedGroups) {
-        const pType = PHENOMENON_TYPES[group.type] || PHENOMENON_TYPES.autre;
-        const title = paintedGroups.length > 1 ? `${alertTitle} - ${pType.label}` : alertTitle;
-        await createAlert.mutateAsync({
-          type: group.type,
-          level: group.level,
-          title,
-          description: alertDesc || title,
-          country: alertCountry,
-          affected_regions: group.regions,
-          valid_from: validFrom,
-          valid_until: validUntil,
-          is_active: true,
-        });
-      }
+      // Combine all painted regions into one alert
+      const allRegions = Object.keys(paintedRegions);
+      // Use the most severe level
+      const severityOrder = ["rouge", "orange", "jaune", "vert"];
+      const levels = [...new Set(Object.values(paintedRegions).map(p => p.level))];
+      const mainLevel = severityOrder.find(s => levels.includes(s)) || levels[0] || brushLevel;
+      // Use the most common type
+      const typeCounts = {};
+      Object.values(paintedRegions).forEach(p => { typeCounts[p.type] = (typeCounts[p.type] || 0) + 1; });
+      const mainType = Object.entries(typeCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || brushType;
+
+      await createAlert.mutateAsync({
+        type: mainType,
+        level: mainLevel,
+        title: alertTitle,
+        description: alertDesc || alertTitle,
+        country: alertCountry,
+        affected_regions: allRegions,
+        valid_from: validFrom,
+        valid_until: validUntil,
+        is_active: true,
+      });
       clearPainted();
       setAlertTitle("");
       setAlertDesc("");
@@ -504,7 +511,7 @@ export default function Alertes() {
                     <button onClick={editingId ? handleUpdate : handlePublish} disabled={paintedCount === 0 || !alertTitle || isPending}
                       className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary/90 disabled:opacity-50 shadow-md" data-testid="button-save-alert">
                       {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-                      {isPending ? "..." : editingId ? "Mettre a jour" : `Publier (${paintedGroups.length} alerte${paintedGroups.length > 1 ? "s" : ""})`}
+                      {isPending ? "..." : editingId ? "Mettre a jour" : `Publier l'alerte`}
                     </button>
                   </div>
                 </div>

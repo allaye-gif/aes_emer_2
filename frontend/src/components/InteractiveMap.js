@@ -20,6 +20,18 @@ function normalize(s) {
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 
+// Map GeoJSON names that don't match DB names
+const REGION_ALIASES = {
+  "timbuktu": "tombouctou",
+  "bankui": "bankoui",
+  "koulse": "kuilse",
+};
+
+function matchName(s) {
+  const n = normalize(s);
+  return REGION_ALIASES[n] || n;
+}
+
 function calcCentroid(geom) {
   let coords = [];
   function flatten(c, type) {
@@ -42,7 +54,7 @@ export function InteractiveMap() {
 
   const forecastsByRegion = useMemo(() => {
     const map = {};
-    if (forecasts) forecasts.forEach(f => { map[normalize(f.regionName)] = f; });
+    if (forecasts) forecasts.forEach(f => { map[matchName(f.regionName)] = f; });
     return map;
   }, [forecasts]);
 
@@ -65,13 +77,13 @@ export function InteractiveMap() {
       const geoLayer = L.geoJSON(item.geojson, {
         style: (feature) => {
           const name = feature?.properties?._resolvedName || "";
-          const fc = forecastsByRegion[normalize(name)];
+          const fc = forecastsByRegion[matchName(name)];
           const fillColor = fc ? getTempColor(fc.t_max) : "#e8e8e8";
           return { color: "#8b7355", weight: 1, fillColor, fillOpacity: 0.75, opacity: 0.5 };
         },
         onEachFeature: (feature, layer) => {
           const name = feature?.properties?._resolvedName || "Région";
-          const fc = forecastsByRegion[normalize(name)];
+          const fc = forecastsByRegion[matchName(name)];
 
           const ttContent = `<div style="font-family:'DM Sans',sans-serif;line-height:1.4;min-width:150px;padding:2px">
             <strong style="font-size:14px;font-family:'Instrument Serif',Georgia,serif">${name}</strong> <span style="font-size:10px;color:#888">${item.country}</span><br/>

@@ -104,13 +104,15 @@ function getTempColor(t) {
 }
 
 function normalize(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
+const REGION_ALIASES = { "timbuktu": "tombouctou", "bankui": "bankoui", "koulse": "kuilse", "segou": "segou" };
+function matchName(s) { const n = normalize(s); return REGION_ALIASES[n] || n; }
 
 function EditionMap({ geojsonList, forecasts, selectedIds, onSelectRegion }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const forecastsByRegion = useMemo(() => {
     const m = {};
-    if (forecasts) forecasts.forEach(f => { m[normalize(f.regionName)] = f; });
+    if (forecasts) forecasts.forEach(f => { m[matchName(f.regionName)] = f; });
     return m;
   }, [forecasts]);
 
@@ -124,13 +126,13 @@ function EditionMap({ geojsonList, forecasts, selectedIds, onSelectRegion }) {
       const geoLayer = L.geoJSON(item.geojson, {
         style: (feature) => {
           const name = feature?.properties?._resolvedName || "";
-          const fc = forecastsByRegion[normalize(name)];
+          const fc = forecastsByRegion[matchName(name)];
           const isSel = fc && selectedIds.has(fc.id);
           return { color: isSel ? "#2563eb" : "#6b7280", weight: isSel ? 3 : 1, fillColor: fc ? getTempColor(fc.t_max) : "#e5e7eb", fillOpacity: isSel ? 0.75 : 0.45, opacity: 0.6 };
         },
         onEachFeature: (feature, layer) => {
           const name = feature?.properties?._resolvedName || "";
-          const fc = forecastsByRegion[normalize(name)];
+          const fc = forecastsByRegion[matchName(name)];
           if (fc) {
             layer.bindTooltip(`<strong>${name}</strong><br/>${fc.t_min}° / ${fc.t_max}°C`, { sticky: true, className: "leaflet-tooltip-custom" });
             layer.on("click", () => onSelectRegion(fc.id));
@@ -354,20 +356,42 @@ export default function Edition() {
 
         {/* Multi-edit bar */}
         {selectedCount > 1 && viewMode !== "textes" && (
-          <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="card-elevated p-3 flex items-center gap-3 flex-wrap border-2 border-primary/30">
-            <span className="text-xs font-bold text-primary">{selectedCount} régions sélectionnées</span>
-            <div className="flex items-center gap-2">
+          <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="card-elevated p-4 flex flex-col gap-3 border-2 border-primary/30">
+            <span className="text-xs font-bold text-primary">{selectedCount} regions selectionnees — Modification rapide</span>
+            <div className="flex items-center gap-3 flex-wrap">
+              <label className="text-[10px] font-bold text-foreground/40">T. Max :</label>
+              {[38, 40, 42, 44, 46, 48].map(t => (
+                <button key={t} onClick={() => handleMultiUpdate("t_max", t)}
+                  className="px-2.5 py-1 text-[10px] font-bold rounded-lg border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 transition-all">{t}°</button>
+              ))}
+            </div>
+            <div className="flex items-center gap-3 flex-wrap">
+              <label className="text-[10px] font-bold text-foreground/40">T. Min :</label>
+              {[18, 20, 22, 24, 26, 28].map(t => (
+                <button key={t} onClick={() => handleMultiUpdate("t_min", t)}
+                  className="px-2.5 py-1 text-[10px] font-bold rounded-lg border border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100 transition-all">{t}°</button>
+              ))}
+            </div>
+            <div className="flex items-center gap-3 flex-wrap">
               <label className="text-[10px] font-bold text-foreground/40">Vent :</label>
               {WIND_DIRS.map(d => (
                 <button key={d} onClick={() => handleMultiUpdate("wind_direction", d)}
-                  className="px-2 py-1 text-[10px] font-bold rounded border border-border hover:bg-primary hover:text-white hover:border-primary transition-all">{d}</button>
+                  className="px-2.5 py-1 text-[10px] font-bold rounded-lg border border-border hover:bg-primary hover:text-white hover:border-primary transition-all">{d}</button>
               ))}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3 flex-wrap">
               <label className="text-[10px] font-bold text-foreground/40">Vitesse :</label>
-              {[10, 15, 20, 25, 30, 40].map(s => (
+              {[5, 10, 15, 20, 25, 30, 40, 50].map(s => (
                 <button key={s} onClick={() => handleMultiUpdate("wind_speed", s)}
-                  className="px-2 py-1 text-[10px] font-bold rounded border border-border hover:bg-primary hover:text-white hover:border-primary transition-all">{s}</button>
+                  className="px-2.5 py-1 text-[10px] font-bold rounded-lg border border-teal-200 bg-teal-50 text-teal-600 hover:bg-teal-100 transition-all">{s}</button>
+              ))}
+              <span className="text-[9px] text-foreground/30">km/h</span>
+            </div>
+            <div className="flex items-center gap-3 flex-wrap">
+              <label className="text-[10px] font-bold text-foreground/40">Nebulosite :</label>
+              {[0, 10, 20, 30, 40, 50, 60, 70, 80, 100].map(c => (
+                <button key={c} onClick={() => handleMultiUpdate("cloud_cover", c)}
+                  className="px-2.5 py-1 text-[10px] font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-all">{c}%</button>
               ))}
             </div>
           </motion.div>
